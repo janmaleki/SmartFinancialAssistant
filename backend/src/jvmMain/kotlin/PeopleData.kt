@@ -1,4 +1,4 @@
-import dev.johnoreilly.common.remote.Assignment
+import com.gts.smartfinance.common.remote.Assignment
 
 
 // from https://ll.thespacedevs.com/2.2.0/astronaut/?format=json&in_space=true&is_human=true

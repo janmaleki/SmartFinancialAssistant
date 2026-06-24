@@ -30,7 +30,7 @@
             </intent-filter>
         </activity>
 
-        <receiver android:name="dev.johnoreilly.peopleinspace.glance.PeopleInSpaceWidgetReceiver"
+        <receiver android:name="com.gts.smartfinance.glance.PeopleInSpaceWidgetReceiver"
             android:label="People in Space"
             android:exported="true">
             <intent-filter>
@@ -42,7 +42,7 @@
                 android:resource="@xml/widget_info" />
         </receiver>
 
-        <receiver android:name="dev.johnoreilly.peopleinspace.glance.ISSMapWidgetReceiver"
+        <receiver android:name="com.gts.smartfinance.glance.ISSMapWidgetReceiver"
             android:label="ISS Map"
             android:exported="true">
             <intent-filter>
@@ -55,7 +55,7 @@
         </receiver>
 
         <receiver
-            android:name=".peopleinspace.remotecompose.PeopleInSpaceWidgetReceiver"
+            android:name=".remotecompose.PeopleInSpaceWidgetReceiver"
             android:label="ISS Map (RC)"
             android:enabled="@bool/remotecompose_appwidget_available"
             android:exported="false"

@@ -13,7 +13,7 @@ android {
     compileSdk = libs.versions.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "dev.johnoreilly.peopleinspace"
+        applicationId = "com.gts.smartfinance"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
 
@@ -38,7 +38,7 @@ android {
         }
     }
 
-    namespace = "dev.johnoreilly.peopleinspace"
+    namespace = "com.gts.smartfinance"
 
     testOptions {
         managedDevices {

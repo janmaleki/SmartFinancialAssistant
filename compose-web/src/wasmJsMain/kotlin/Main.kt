@@ -41,9 +41,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.ComposeViewport
 import coil3.compose.AsyncImage
-import dev.johnoreilly.common.di.initKoin
-import dev.johnoreilly.common.remote.Assignment
-import dev.johnoreilly.common.repository.PeopleInSpaceRepository
+import com.gts.smartfinance.common.di.initKoin
+import com.gts.smartfinance.common.remote.Assignment
+import com.gts.smartfinance.common.repository.PeopleInSpaceRepository
 
 // Define colors for the application
 private val primaryColor = Color(0xFF1E88E5) // Blue

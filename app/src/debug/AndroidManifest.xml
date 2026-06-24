@@ -3,7 +3,7 @@
 
     <application>
         <activity
-                android:name=".peopleinspace.remotecompose.RemoteComposeTestActivity"
+                android:name=".remotecompose.RemoteComposeTestActivity"
                 android:exported="true"
                 android:label="@string/app_name">
         </activity>

@@ -11,7 +11,7 @@ android {
     compileSdk = libs.versions.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "dev.johnoreilly.peopleinspace"
+        applicationId = "com.gts.smartfinance"
         minSdk = libs.versions.minWearSdk.get().toInt()
         targetSdk = libs.versions.targetWearSdk.get().toInt()
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -47,7 +47,7 @@ android {
         }
     }
 
-    namespace = "dev.johnoreilly.peopleinspace"
+    namespace = "com.gts.smartfinance"
 }
 
 dependencies {

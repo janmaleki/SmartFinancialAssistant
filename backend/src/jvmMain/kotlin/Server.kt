@@ -1,8 +1,8 @@
-import dev.johnoreilly.common.di.initKoin
-import dev.johnoreilly.common.remote.Assignment
-import dev.johnoreilly.common.remote.AstroResult
-import dev.johnoreilly.common.remote.IssResponse
-import dev.johnoreilly.common.remote.PeopleInSpaceApi
+import com.gts.smartfinance.common.di.initKoin
+import com.gts.smartfinance.common.remote.Assignment
+import com.gts.smartfinance.common.remote.AstroResult
+import com.gts.smartfinance.common.remote.IssResponse
+import com.gts.smartfinance.common.remote.PeopleInSpaceApi
 import io.ktor.http.*
 import io.ktor.openapi.OpenApiInfo
 import io.ktor.openapi.jsonSchema

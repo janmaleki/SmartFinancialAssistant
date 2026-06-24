@@ -1,5 +1,5 @@
-import dev.johnoreilly.common.di.initKoin
-import dev.johnoreilly.common.repository.PeopleInSpaceRepository
+import com.gts.smartfinance.common.di.initKoin
+import com.gts.smartfinance.common.repository.PeopleInSpaceRepository
 import io.ktor.server.cio.*
 import io.ktor.server.engine.*
 import io.ktor.utils.io.streams.*

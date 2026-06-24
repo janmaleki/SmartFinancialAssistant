@@ -29,7 +29,7 @@ kotlin {
     }
 
     android {
-        namespace = "dev.johnoreilly.common"
+        namespace = "com.gts.smartfinance.common"
         compileSdk = libs.versions.compileSdk.get().toInt()
         minSdk = libs.versions.minSdk.get().toInt()
         androidResources { enable = true }
@@ -120,7 +120,7 @@ sqldelight {
     databases {
         create("PeopleInSpaceDatabase") {
             generateAsync = true
-            packageName.set("dev.johnoreilly.peopleinspace.db")
+            packageName.set("com.gts.smartfinance.db")
         }
     }
 }
