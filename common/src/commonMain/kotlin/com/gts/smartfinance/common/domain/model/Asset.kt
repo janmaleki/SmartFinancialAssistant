@@ -57,7 +57,6 @@ object AssetIds {
     const val GOLD_FUND_UNIT = "asset.gold_fund.unit"
     const val IRR_OLD_CASH = "asset.fiat_cash.irr_old"
     const val IRR_NEW_CASH = "asset.fiat_cash.irr_new"
-    const val IRT_OLD_CASH = "asset.fiat_cash.irt_old"
     const val IRT_NEW_CASH = "asset.fiat_cash.irt_new"
     const val USD_CASH = "asset.fiat_cash.usd"
     const val EUR_CASH = "asset.fiat_cash.eur"

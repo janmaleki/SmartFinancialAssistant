@@ -9,7 +9,6 @@ enum class CurrencyCode {
     IRR_OLD,
     IRR_NEW,
     IRT_OLD,
-    IRT_NEW,
     USD,
     EUR,
     USDT,
@@ -86,7 +85,7 @@ object CurrencyDefinitions {
             code = CurrencyCode.IRR_NEW,
             displayName = "Iranian rial (redenominated)",
             symbol = "IRR",
-            minorUnit = 0,
+            minorUnit = 2,
             redenomination = CurrencyRedenominationMetadata(
                 group = "IR",
                 version = CurrencyVersion.NEW,
@@ -106,19 +105,6 @@ object CurrencyDefinitions {
                 baseCurrency = CurrencyCode.IRR_OLD,
                 baseUnitsPerUnit = IRR_OLD_PER_IRT_OLD,
                 calculationNote = "1 IRT_OLD = 10 IRR_OLD.",
-            ),
-        ),
-        CurrencyDefinition(
-            code = CurrencyCode.IRT_NEW,
-            displayName = "Iranian toman (redenominated)",
-            symbol = "IRT",
-            minorUnit = 0,
-            redenomination = CurrencyRedenominationMetadata(
-                group = "IR",
-                version = CurrencyVersion.NEW,
-                baseCurrency = null,
-                baseUnitsPerUnit = null,
-                calculationNote = "Do not use IRT_NEW for calculation until its legal conversion rule is explicit.",
             ),
         ),
         CurrencyDefinition(
