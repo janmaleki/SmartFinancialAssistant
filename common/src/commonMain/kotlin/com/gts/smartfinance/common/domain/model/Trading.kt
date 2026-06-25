@@ -116,6 +116,7 @@ data class InvestmentTransaction(
 ) {
     init {
         require(id.isNotBlank()) { "id must not be blank" }
+        require(tradedAsset.amount.isPositive) { "tradedAsset amount must be positive" }
         require(platformId.isNotBlank()) { "platformId must not be blank" }
     }
 }

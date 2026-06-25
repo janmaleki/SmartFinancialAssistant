@@ -72,17 +72,24 @@ class FinancialDomainModelTest {
     }
 
     @Test
+    fun multiplicationCurrencyConversionRejectsLongOverflow() {
+        assertFailsWith<IllegalArgumentException> {
+            IranianCurrencyRedenomination.newRialToOldRial(Long.MAX_VALUE / 10_000L + 1L)
+        }
+    }
+
+    @Test
     fun samplePriceForOneGramOfGoldUsesMoneyAndAssetQuantity() {
         val price = Price(
             money = Money(amountMinor = 35_000_000L, currency = CurrencyCode.IRT_OLD),
             perAsset = AssetQuantity(
                 amount = DecimalAmount.fromWhole(1L),
-                assetId = AssetIds.PHYSICAL_GOLD_GRAM,
+                assetId = AssetIds.PHYSICAL_GOLD_18K_GRAM,
             ),
         )
 
         assertEquals(CurrencyCode.IRT_OLD, price.money.currency)
-        assertEquals(AssetIds.PHYSICAL_GOLD_GRAM, price.perAsset.assetId)
+        assertEquals(AssetIds.PHYSICAL_GOLD_18K_GRAM, price.perAsset.assetId)
         assertEquals("1", price.perAsset.amount.toPlainString())
     }
 
@@ -114,7 +121,7 @@ class FinancialDomainModelTest {
             type = FeeType.ASSET_QUANTITY,
             chargedAssetQuantity = AssetQuantity(
                 amount = DecimalAmount(unscaledValue = 5L, scale = 3),
-                assetId = AssetIds.PHYSICAL_GOLD_GRAM,
+                assetId = AssetIds.PHYSICAL_GOLD_18K_GRAM,
             ),
         )
 
@@ -138,7 +145,7 @@ class FinancialDomainModelTest {
                 moneyAmount = Money(amountMinor = 25_000L, currency = CurrencyCode.IRT_OLD),
                 chargedAssetQuantity = AssetQuantity(
                     amount = DecimalAmount(unscaledValue = 5L, scale = 3),
-                    assetId = AssetIds.PHYSICAL_GOLD_GRAM,
+                    assetId = AssetIds.PHYSICAL_GOLD_18K_GRAM,
                 ),
             )
         }
@@ -169,7 +176,7 @@ class FinancialDomainModelTest {
                 MarketPrice(
                     assetQuantity = AssetQuantity(
                         amount = DecimalAmount.fromWhole(1L),
-                        assetId = AssetIds.PHYSICAL_GOLD_GRAM,
+                        assetId = AssetIds.PHYSICAL_GOLD_24K_GRAM,
                     ),
                     price = Money(amountMinor = 7_500L, currency = CurrencyCode.USD),
                     capturedAtEpochMillis = capturedAt,
@@ -180,6 +187,181 @@ class FinancialDomainModelTest {
 
         assertEquals(1, context.exchangeRates.size)
         assertEquals(1, context.marketPrices.size)
-        assertEquals(AssetIds.PHYSICAL_GOLD_GRAM, context.marketPrices.first().assetQuantity.assetId)
+        assertEquals(AssetIds.PHYSICAL_GOLD_24K_GRAM, context.marketPrices.first().assetQuantity.assetId)
+    }
+
+    @Test
+    fun createsPhysicalGold18KAsset() {
+        val asset = Asset(
+            id = AssetIds.PHYSICAL_GOLD_18K_GRAM,
+            type = AssetType.PHYSICAL_GOLD,
+            symbol = "XAU-18K-G",
+            displayName = "Physical gold 18K gram",
+            defaultPrecision = 3,
+            goldSpecification = GoldSpecification(
+                purity = GoldPurity.KARAT_18,
+                unit = GoldUnit.GRAM,
+            ),
+        )
+
+        assertEquals(18, asset.goldSpecification?.purity?.karat)
+        assertEquals(750, asset.goldSpecification?.purity?.finenessPerThousand)
+        assertEquals(GoldUnit.GRAM, asset.goldSpecification?.unit)
+    }
+
+    @Test
+    fun createsPhysicalGold24KAssetWithDifferentStableId() {
+        val asset = Asset(
+            id = AssetIds.PHYSICAL_GOLD_24K_GRAM,
+            type = AssetType.PHYSICAL_GOLD,
+            symbol = "XAU-24K-G",
+            displayName = "Physical gold 24K gram",
+            defaultPrecision = 3,
+            goldSpecification = GoldSpecification(
+                purity = GoldPurity.KARAT_24,
+                unit = GoldUnit.GRAM,
+            ),
+        )
+
+        assertEquals(24, asset.goldSpecification?.purity?.karat)
+        assertEquals(1000, asset.goldSpecification?.purity?.finenessPerThousand)
+        assertFalse(AssetIds.PHYSICAL_GOLD_18K_GRAM == asset.id)
+    }
+
+    @Test
+    fun createsDigitalGold18KAnd24KAssetIds() {
+        val digital18K = Asset(
+            id = AssetIds.DIGITAL_GOLD_18K_GRAM,
+            type = AssetType.DIGITAL_GOLD,
+            symbol = "DG-18K-G",
+            displayName = "Digital gold 18K gram",
+            defaultPrecision = 3,
+            goldSpecification = GoldSpecification(
+                purity = GoldPurity.KARAT_18,
+                unit = GoldUnit.GRAM,
+            ),
+        )
+        val digital24K = Asset(
+            id = AssetIds.DIGITAL_GOLD_24K_GRAM,
+            type = AssetType.DIGITAL_GOLD,
+            symbol = "DG-24K-G",
+            displayName = "Digital gold 24K gram",
+            defaultPrecision = 3,
+            goldSpecification = GoldSpecification(
+                purity = GoldPurity.KARAT_24,
+                unit = GoldUnit.GRAM,
+            ),
+        )
+
+        assertEquals(AssetIds.DIGITAL_GOLD_18K_GRAM, digital18K.id)
+        assertEquals(AssetIds.DIGITAL_GOLD_24K_GRAM, digital24K.id)
+        assertFalse(digital18K.id == digital24K.id)
+    }
+
+    @Test
+    fun createsXautAsTokenizedGoldAsset() {
+        val asset = Asset(
+            id = AssetIds.XAUT,
+            type = AssetType.DIGITAL_GOLD,
+            symbol = "XAUT",
+            displayName = "Tether Gold",
+            defaultPrecision = 6,
+            goldSpecification = GoldSpecification(
+                purity = GoldPurity.KARAT_24,
+                unit = GoldUnit.TOKEN,
+            ),
+        )
+
+        assertEquals("asset.digital_gold.xaut", AssetIds.XAUT)
+        assertEquals(AssetIds.XAUT, asset.id)
+        assertEquals(AssetType.DIGITAL_GOLD, asset.type)
+        assertEquals(GoldUnit.TOKEN, asset.goldSpecification?.unit)
+        assertEquals(GoldPurity.KARAT_24, asset.goldSpecification?.purity)
+    }
+
+    @Test
+    fun investmentTransactionRejectsZeroTradedAssetQuantity() {
+        assertFailsWith<IllegalArgumentException> {
+            sampleInvestmentTransaction(
+                transactionType = InvestmentTransactionType.BUY,
+                tradedAmount = DecimalAmount.ZERO,
+            )
+        }
+    }
+
+    @Test
+    fun investmentTransactionRejectsNegativeTradedAssetQuantity() {
+        assertFailsWith<IllegalArgumentException> {
+            sampleInvestmentTransaction(
+                transactionType = InvestmentTransactionType.SELL,
+                tradedAmount = DecimalAmount(unscaledValue = -1L, scale = 0),
+            )
+        }
+    }
+
+    @Test
+    fun goldFundUnitCanHaveNullGoldMetadata() {
+        val asset = Asset(
+            id = AssetIds.GOLD_FUND_UNIT,
+            type = AssetType.GOLD_FUND,
+            symbol = "GOLD-FUND",
+            displayName = "Gold fund unit",
+            defaultPrecision = 6,
+            goldSpecification = null,
+        )
+
+        assertEquals(AssetType.GOLD_FUND, asset.type)
+        assertEquals(null, asset.goldSpecification)
+    }
+
+    @Test
+    fun nonGoldAssetCanHaveNullGoldMetadata() {
+        val asset = Asset(
+            id = AssetIds.USD_CASH,
+            type = AssetType.FIAT_CASH,
+            symbol = "USD",
+            displayName = "United States dollar cash",
+            defaultPrecision = 2,
+            goldSpecification = null,
+        )
+
+        assertEquals(AssetType.FIAT_CASH, asset.type)
+        assertEquals(null, asset.goldSpecification)
+    }
+
+    @Test
+    fun invalidCustomGoldPurityIsRejected() {
+        assertFailsWith<IllegalArgumentException> {
+            GoldPurity.custom(finenessPerThousand = 0, label = "invalid")
+        }
+        assertFailsWith<IllegalArgumentException> {
+            GoldPurity.custom(finenessPerThousand = 1001, label = "invalid")
+        }
+    }
+
+    private fun sampleInvestmentTransaction(
+        transactionType: InvestmentTransactionType,
+        tradedAmount: DecimalAmount,
+    ): InvestmentTransaction {
+        val tradedAsset = AssetQuantity(
+            amount = tradedAmount,
+            assetId = AssetIds.PHYSICAL_GOLD_18K_GRAM,
+        )
+        return InvestmentTransaction(
+            id = "trade-1",
+            transactionType = transactionType,
+            tradedAsset = tradedAsset,
+            settlementMoney = Money(amountMinor = 35_000_000L, currency = CurrencyCode.IRT_OLD),
+            unitPrice = Price(
+                money = Money(amountMinor = 35_000_000L, currency = CurrencyCode.IRT_OLD),
+                perAsset = AssetQuantity(
+                    amount = DecimalAmount.fromWhole(1L),
+                    assetId = AssetIds.PHYSICAL_GOLD_18K_GRAM,
+                ),
+            ),
+            fees = emptyList(),
+            platformId = "platform-1",
+            executedAtEpochMillis = 1_700_000_000_000L,
+        )
     }
 }

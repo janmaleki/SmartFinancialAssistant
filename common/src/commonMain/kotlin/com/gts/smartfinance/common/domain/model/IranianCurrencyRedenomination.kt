@@ -19,7 +19,10 @@ object IranianCurrencyRedenomination {
     fun newRialToOldRial(newRialMinor: Long): CurrencyConversionResult {
         return CurrencyConversionResult(
             sourceMoney = Money(newRialMinor, CurrencyCode.IRR_NEW),
-            convertedMoney = Money(newRialMinor * OLD_RIAL_PER_NEW_RIAL, CurrencyCode.IRR_OLD),
+            convertedMoney = Money(
+                multiplyExact(newRialMinor, OLD_RIAL_PER_NEW_RIAL),
+                CurrencyCode.IRR_OLD,
+            ),
             remainder = Money(0L, CurrencyCode.IRR_NEW),
             divisor = OLD_RIAL_PER_NEW_RIAL,
         )
@@ -28,7 +31,10 @@ object IranianCurrencyRedenomination {
     fun oldTomanToOldRial(oldTomanMinor: Long): CurrencyConversionResult {
         return CurrencyConversionResult(
             sourceMoney = Money(oldTomanMinor, CurrencyCode.IRT_OLD),
-            convertedMoney = Money(oldTomanMinor * OLD_RIAL_PER_OLD_TOMAN, CurrencyCode.IRR_OLD),
+            convertedMoney = Money(
+                multiplyExact(oldTomanMinor, OLD_RIAL_PER_OLD_TOMAN),
+                CurrencyCode.IRR_OLD,
+            ),
             remainder = Money(0L, CurrencyCode.IRT_OLD),
             divisor = OLD_RIAL_PER_OLD_TOMAN,
         )
@@ -55,6 +61,14 @@ object IranianCurrencyRedenomination {
             remainder = Money(sourceAmountMinor % divisor, sourceCurrency),
             divisor = divisor,
         )
+    }
+
+    private fun multiplyExact(amountMinor: Long, multiplier: Long): Long {
+        require(multiplier > 0L) { "multiplier must be positive" }
+        require(amountMinor <= Long.MAX_VALUE / multiplier && amountMinor >= Long.MIN_VALUE / multiplier) {
+            "currency conversion amount overflows Long"
+        }
+        return amountMinor * multiplier
     }
 }
 
