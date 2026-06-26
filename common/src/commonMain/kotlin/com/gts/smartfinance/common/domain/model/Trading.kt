@@ -27,7 +27,10 @@ data class Fee(
     val type: FeeType,
     @Summary("Money amount charged when type is MONEY.")
     val moneyAmount: Money? = null,
-    @Summary("Exact percentage rate charged when type is PERCENTAGE.")
+    /**
+     * Exact decimal percentage rate. For example, 0.01 means 1%, and 0.0015 means 0.15%.
+     */
+    @Summary("Exact decimal percentage rate charged when type is PERCENTAGE; 0.01 means 1%, 0.0015 means 0.15%.")
     val percentageRate: DecimalAmount? = null,
     @Summary("Asset quantity charged when type is ASSET_QUANTITY.")
     val chargedAssetQuantity: AssetQuantity? = null,
