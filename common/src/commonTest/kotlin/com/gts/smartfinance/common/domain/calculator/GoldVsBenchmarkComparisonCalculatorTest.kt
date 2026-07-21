@@ -52,6 +52,66 @@ class GoldVsBenchmarkComparisonCalculatorTest {
     }
 
     @Test
+    fun resultBasedComparisonSucceedsWhenSuccessfulResultsAreValid() {
+        val goldResult = calculateGoldSuccess(goldInput(sellMoney = Money(130_000L, CurrencyCode.IRT_OLD)))
+        val benchmarkResult = calculateBenchmarkSuccess(
+            benchmarkInput(
+                initialInvestment = Money(100_000L, CurrencyCode.IRT_OLD),
+                annualReturnRate = DecimalAmount(unscaledValue = 20L, scale = 2),
+            ),
+        )
+
+        val result = calculateResultSuccess(goldResult, benchmarkResult)
+
+        assertEquals(Money(30_000L, CurrencyCode.IRT_OLD), result.goldProfitLoss)
+        assertEquals(Money(20_000L, CurrencyCode.IRT_OLD), result.benchmarkProfit)
+        assertEquals(Money(10_000L, CurrencyCode.IRT_OLD), result.difference)
+        assertEquals(ComparisonWinner.GOLD, result.winner)
+    }
+
+    @Test
+    fun resultBasedComparisonRejectsMissingRealizedGoldProfitLoss() {
+        val goldResult = calculateGoldSuccess(
+            GoldTradeCalculationInput(
+                buyTransaction = transaction(
+                    id = "buy-1",
+                    transactionType = InvestmentTransactionType.BUY,
+                    settlementMoney = Money(100_000L, CurrencyCode.IRT_OLD),
+                ),
+            ),
+        )
+        val benchmarkResult = calculateBenchmarkSuccess()
+
+        val result = calculateResultFailure(goldResult, benchmarkResult)
+
+        assertEquals(ComparisonValidationErrorCode.GOLD_TRADE_NOT_REALIZED, result.errors.single().code)
+    }
+
+    @Test
+    fun resultBasedComparisonRejectsBenchmarkInitialInvestmentMismatch() {
+        val goldResult = calculateGoldSuccess()
+        val benchmarkResult = calculateBenchmarkSuccess(
+            benchmarkInput(initialInvestment = Money(99_999L, CurrencyCode.IRT_OLD)),
+        )
+
+        val result = calculateResultFailure(goldResult, benchmarkResult)
+
+        assertEquals(
+            ComparisonValidationErrorCode.BENCHMARK_INITIAL_INVESTMENT_MISMATCH,
+            result.errors.single().code,
+        )
+    }
+
+    @Test
+    fun inputBasedComparisonStillWorks() {
+        val result = calculateSuccess()
+
+        assertEquals(Money(30_000L, CurrencyCode.IRT_OLD), result.goldProfitLoss)
+        assertEquals(Money(20_000L, CurrencyCode.IRT_OLD), result.benchmarkProfit)
+        assertEquals(Money(10_000L, CurrencyCode.IRT_OLD), result.difference)
+    }
+
+    @Test
     fun goldTradeWithoutSellIsRejected() {
         val result = calculateFailure(
             goldTradeInput = GoldTradeCalculationInput(
@@ -247,6 +307,46 @@ class GoldVsBenchmarkComparisonCalculatorTest {
         )
     }
 
+    @Test
+    fun resultBasedWarningsAndAssumptionsArePreserved() {
+        val goldResult = calculateGoldSuccess(
+            goldInput(
+                sellMoney = Money(130_000L, CurrencyCode.IRT_OLD),
+                buyFees = listOf(assetQuantityFee()),
+            ),
+        )
+        val benchmarkResult = calculateBenchmarkSuccess(
+            benchmarkInput(
+                annualReturnRate = DecimalAmount(unscaledValue = 30L, scale = 2),
+                holdingDays = 1,
+            ),
+        )
+        val result = calculateResultSuccess(goldResult, benchmarkResult)
+
+        assertTrue(
+            result.warnings.any {
+                it.code == ComparisonWarningCode.GOLD_CALCULATOR_WARNING &&
+                    it.message.contains("ASSET_QUANTITY_FEE_REPORTED_SEPARATELY")
+            },
+        )
+        assertTrue(
+            result.warnings.any {
+                it.code == ComparisonWarningCode.BENCHMARK_CALCULATOR_WARNING &&
+                    it.message.contains("PROFIT_TRUNCATED_TO_MINOR_UNITS")
+            },
+        )
+        assertTrue(
+            result.assumptions.any {
+                it.code == ComparisonAssumptionCode.GOLD_CALCULATOR_ASSUMPTION
+            },
+        )
+        assertTrue(
+            result.assumptions.any {
+                it.code == ComparisonAssumptionCode.BENCHMARK_CALCULATOR_ASSUMPTION
+            },
+        )
+    }
+
     private fun calculateSuccess(
         goldSellMoney: Money = Money(130_000L, CurrencyCode.IRT_OLD),
         benchmarkRate: DecimalAmount = DecimalAmount(unscaledValue = 20L, scale = 2),
@@ -280,6 +380,59 @@ class GoldVsBenchmarkComparisonCalculatorTest {
         ) {
             is GoldVsBenchmarkComparisonResult.Success -> error("Expected validation failure, got $result")
             is GoldVsBenchmarkComparisonResult.ValidationFailure -> result
+        }
+    }
+
+    private fun calculateResultSuccess(
+        goldResult: GoldTradeCalculationResult.Success = calculateGoldSuccess(),
+        benchmarkResult: FixedIncomeBenchmarkResult.Success = calculateBenchmarkSuccess(),
+    ): GoldVsBenchmarkComparisonResult.Success {
+        return when (
+            val result = GoldVsBenchmarkComparisonCalculator.calculate(
+                GoldVsBenchmarkCalculatedInput(
+                    goldResult = goldResult,
+                    benchmarkResult = benchmarkResult,
+                ),
+            )
+        ) {
+            is GoldVsBenchmarkComparisonResult.Success -> result
+            is GoldVsBenchmarkComparisonResult.ValidationFailure -> error("Expected success, got ${result.errors}")
+        }
+    }
+
+    private fun calculateResultFailure(
+        goldResult: GoldTradeCalculationResult.Success = calculateGoldSuccess(),
+        benchmarkResult: FixedIncomeBenchmarkResult.Success = calculateBenchmarkSuccess(),
+    ): GoldVsBenchmarkComparisonResult.ValidationFailure {
+        return when (
+            val result = GoldVsBenchmarkComparisonCalculator.calculate(
+                GoldVsBenchmarkCalculatedInput(
+                    goldResult = goldResult,
+                    benchmarkResult = benchmarkResult,
+                ),
+            )
+        ) {
+            is GoldVsBenchmarkComparisonResult.Success -> error("Expected validation failure, got $result")
+            is GoldVsBenchmarkComparisonResult.ValidationFailure -> result
+        }
+    }
+
+    private fun calculateGoldSuccess(
+        goldTradeInput: GoldTradeCalculationInput = goldInput(),
+    ): GoldTradeCalculationResult.Success {
+        return when (val result = GoldTradeCalculator.calculate(goldTradeInput)) {
+            is GoldTradeCalculationResult.Success -> result
+            is GoldTradeCalculationResult.ValidationFailure -> error("Expected gold success, got ${result.errors}")
+        }
+    }
+
+    private fun calculateBenchmarkSuccess(
+        benchmarkInput: FixedIncomeBenchmarkInput = benchmarkInput(),
+    ): FixedIncomeBenchmarkResult.Success {
+        return when (val result = FixedIncomeBenchmarkCalculator.calculate(benchmarkInput)) {
+            is FixedIncomeBenchmarkResult.Success -> result
+            is FixedIncomeBenchmarkResult.ValidationFailure ->
+                error("Expected benchmark success, got ${result.errors}")
         }
     }
 

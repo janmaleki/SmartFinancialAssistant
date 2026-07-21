@@ -20,6 +20,13 @@ data class GoldVsBenchmarkComparisonInput(
     val benchmarkInput: FixedIncomeBenchmarkInput,
 )
 
+@Summary("Input for comparing already calculated successful gold and benchmark results.")
+@Serializable
+data class GoldVsBenchmarkCalculatedInput(
+    val goldResult: GoldTradeCalculationResult.Success,
+    val benchmarkResult: FixedIncomeBenchmarkResult.Success,
+)
+
 @Summary("Calculator result for comparing gold performance with a fixed-income benchmark.")
 @Serializable
 sealed class GoldVsBenchmarkComparisonResult {
@@ -133,6 +140,17 @@ object GoldVsBenchmarkComparisonCalculator {
             }
         }
 
+        return calculate(
+            GoldVsBenchmarkCalculatedInput(
+                goldResult = goldResult,
+                benchmarkResult = benchmarkResult,
+            ),
+        )
+    }
+
+    fun calculate(input: GoldVsBenchmarkCalculatedInput): GoldVsBenchmarkComparisonResult {
+        val goldResult = input.goldResult
+        val benchmarkResult = input.benchmarkResult
         val goldProfitLoss = goldResult.netProfitLoss
             ?: return failure(
                 ComparisonValidationErrorCode.GOLD_TRADE_NOT_REALIZED,
